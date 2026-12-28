@@ -196,7 +196,12 @@ export function AvailabilityModule() {
 
 	const handleDeleteBlock = async (blockId: string) => {
 		try {
-			await deleteBlock({ clientId, propertyId, blockId })
+			await deleteBlock({
+				clientId,
+				propertyId,
+				unitId: selectedUnitId,
+				blockId,
+			})
 			toast.success('Block removed')
 			setSelectedBlock(null)
 			invalidateBlocks()

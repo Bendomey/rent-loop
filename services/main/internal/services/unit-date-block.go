@@ -9,13 +9,14 @@ import (
 	"github.com/Bendomey/rent-loop/services/main/internal/models"
 	"github.com/Bendomey/rent-loop/services/main/internal/repository"
 	"github.com/Bendomey/rent-loop/services/main/pkg"
+	"gorm.io/gorm"
 )
 
 type UnitDateBlockService interface {
 	GetAvailability(ctx context.Context, unitID string, from, to time.Time) ([]models.UnitDateBlock, error)
 	CreateManualBlock(ctx context.Context, input CreateManualBlockInput) (*models.UnitDateBlock, error)
 	CreateSystemBlock(ctx context.Context, input CreateSystemBlockInput) (*models.UnitDateBlock, error)
-	DeleteBlock(ctx context.Context, id string, requestingClientUserID string) error
+	DeleteBlock(ctx context.Context, input DeleteBlockInput) error
 	MoveLeaseBlock(ctx context.Context, lease models.Lease) error
 	ReleaseLeaseBlock(ctx context.Context, leaseID string) error
 	TruncateLeaseBlock(ctx context.Context, leaseID string, end time.Time) error
@@ -157,15 +158,28 @@ func (s *unitDateBlockService) TruncateLeaseBlock(
 	)
 }
 
-func (s *unitDateBlockService) DeleteBlock(ctx context.Context, id string, requestingClientUserID string) error {
-	block, err := s.repo.GetByID(ctx, id)
+type DeleteBlockInput struct {
+	ID         string
+	UnitID     string
+	PropertyID string
+}
+
+func (s *unitDateBlockService) DeleteBlock(ctx context.Context, input DeleteBlockInput) error {
+	block, err := s.repo.GetByIDInUnit(ctx, input.ID, input.UnitID, input.PropertyID)
 	if err != nil {
-		return errors.New("block not found")
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return pkg.NotFoundError("DateBlockNotFound", &pkg.RentLoopErrorParams{Err: err})
+		}
+		return pkg.InternalServerError(err.Error(), &pkg.RentLoopErrorParams{
+			Err:      err,
+			Metadata: map[string]string{"function": "DeleteBlock"},
+		})
 	}
-	// Prevent deleting system-created blocks directly
 	if block.BlockType == "BOOKING" || block.BlockType == "LEASE" {
-		return errors.New("cannot delete system-managed blocks directly; cancel the booking or lease instead")
+		return pkg.BadRequestError(
+			"cannot delete system-managed blocks directly; cancel the booking or lease instead",
+			nil,
+		)
 	}
-	// TODO: verify requestingClientUserID owns the block's property before deleting
-	return s.repo.Delete(ctx, id)
+	return s.repo.Delete(ctx, block.ID.String())
 }

@@ -671,9 +671,12 @@ func (h *BookingHandler) CreateDateBlock(w http.ResponseWriter, r *http.Request)
 //	@Failure	500			{object}	string
 //	@Router		/api/v1/admin/clients/{client_id}/properties/{property_id}/units/{unit_id}/date-blocks/{block_id} [delete]
 func (h *BookingHandler) DeleteDateBlock(w http.ResponseWriter, r *http.Request) {
-	blockID := chi.URLParam(r, "block_id")
-	clientUser, _ := lib.ClientUserFromContext(r.Context())
-	if err := h.unitDateBlockService.DeleteBlock(r.Context(), blockID, clientUser.ID); err != nil {
+	err := h.unitDateBlockService.DeleteBlock(r.Context(), services.DeleteBlockInput{
+		ID:         chi.URLParam(r, "block_id"),
+		UnitID:     chi.URLParam(r, "unit_id"),
+		PropertyID: chi.URLParam(r, "property_id"),
+	})
+	if err != nil {
 		HandleErrorResponse(w, err)
 		return
 	}

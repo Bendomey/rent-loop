@@ -379,15 +379,17 @@ export const useCreateDateBlock = () =>
 const deleteDateBlock = async ({
 	clientId,
 	propertyId,
+	unitId,
 	blockId,
 }: {
 	clientId: string
 	propertyId: string
+	unitId: string
 	blockId: string
 }) => {
 	try {
 		await fetchClient(
-			`/v1/admin/clients/${clientId}/properties/${propertyId}/date-blocks/${blockId}`,
+			`/v1/admin/clients/${clientId}/properties/${propertyId}/units/${unitId}/date-blocks/${blockId}`,
 			{
 				method: 'DELETE',
 			},
