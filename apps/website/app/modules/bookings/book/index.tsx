@@ -29,6 +29,7 @@ import { SimilarUnits } from './components/similar-units'
 import { SuccessModal } from './components/success-modal'
 import { createBooking } from '~/api/bookings/client'
 import { APP_NAME } from '~/lib/constants'
+import { normalizeInternationalPhoneNumber } from '~/lib/phone'
 
 const FEATURE_ICONS: Record<string, LucideIcon> = {
 	wifi: Wifi,
@@ -100,7 +101,9 @@ export function BookModule({ unit }: Props) {
 				check_in_date: selectedRange.from.toISOString(),
 				check_out_date: selectedRange.to.toISOString(),
 				...cleanedGuest,
-				phone: guestValues.phone.slice(-9),
+				phone:
+					normalizeInternationalPhoneNumber(guestValues.phone) ??
+					guestValues.phone,
 			})
 			setTrackingCode(booking.code)
 			setSuccess(true)
