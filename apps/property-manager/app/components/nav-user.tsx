@@ -25,7 +25,7 @@ import {
 import { Badge } from './ui/badge'
 import { useGetNotificationUnreadCount } from '~/api/notifications'
 import { NotificationSheet } from '~/components/blocks/notification-sheet'
-import { Avatar, AvatarFallback } from '~/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar'
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -43,6 +43,7 @@ import {
 } from '~/components/ui/sidebar'
 import { useOnboardingTour } from '~/hooks/use-onboarding-tour'
 import { getNameInitials } from '~/lib/misc'
+import { safeString } from '~/lib/strings'
 import { useAuth } from '~/providers/auth-provider'
 import { useClient } from '~/providers/client-provider'
 
@@ -71,6 +72,12 @@ export function NavUser() {
 								>
 									<div className="relative">
 										<Avatar className="size-10 group-data-[collapsible=icon]:size-8">
+											{currentUser?.profile_photo_url ? (
+												<AvatarImage
+													src={currentUser.profile_photo_url}
+													alt={safeString(currentUser.name)}
+												/>
+											) : null}
 											<AvatarFallback className="text-primary bg-primary/10 font-serif text-[15px] group-data-[collapsible=icon]:text-xs">
 												{getNameInitials(currentUser?.name ?? '')}
 											</AvatarFallback>
@@ -102,6 +109,12 @@ export function NavUser() {
 								<DropdownMenuLabel className="p-0 font-normal">
 									<div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
 										<Avatar className="h-8 w-8 rounded-lg">
+											{currentUser?.profile_photo_url ? (
+												<AvatarImage
+													src={currentUser.profile_photo_url}
+													alt={safeString(currentUser.name)}
+												/>
+											) : null}
 											<AvatarFallback className="rounded-lg">
 												{getNameInitials(currentUser?.name ?? '')}
 											</AvatarFallback>

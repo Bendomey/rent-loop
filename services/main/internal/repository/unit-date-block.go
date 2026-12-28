@@ -17,6 +17,7 @@ type UnitDateBlockRepository interface {
 	DeleteByLeaseID(ctx context.Context, leaseID string) error
 	UpdateDatesByLeaseID(ctx context.Context, leaseID string, start, end time.Time) error
 	GetByID(ctx context.Context, id string) (*models.UnitDateBlock, error)
+	GetByIDInUnit(ctx context.Context, id, unitID, propertyID string) (*models.UnitDateBlock, error)
 	// GetByLeaseID returns (nil, nil) when the lease holds no block. A lease
 	// from before blocks were written at creation is not an error.
 	GetByLeaseID(ctx context.Context, leaseID string) (*models.UnitDateBlock, error)
@@ -99,6 +100,22 @@ func (r *unitDateBlockRepository) LockUnit(ctx context.Context, unitID string) e
 func (r *unitDateBlockRepository) GetByID(ctx context.Context, id string) (*models.UnitDateBlock, error) {
 	var block models.UnitDateBlock
 	if err := lib.ResolveDB(ctx, r.DB).WithContext(ctx).Where("id = ?", id).First(&block).Error; err != nil {
+		return nil, err
+	}
+
+	return &block, nil
+}
+
+func (r *unitDateBlockRepository) GetByIDInUnit(
+	ctx context.Context,
+	id, unitID, propertyID string,
+) (*models.UnitDateBlock, error) {
+	var block models.UnitDateBlock
+	err := lib.ResolveDB(ctx, r.DB).WithContext(ctx).
+		Joins("JOIN units ON units.id = unit_date_blocks.unit_id AND units.deleted_at IS NULL").
+		Where("unit_date_blocks.id = ? AND unit_date_blocks.unit_id = ? AND units.property_id = ?", id, unitID, propertyID).
+		First(&block).Error
+	if err != nil {
 		return nil, err
 	}
 

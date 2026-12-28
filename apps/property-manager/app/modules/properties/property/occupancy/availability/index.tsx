@@ -60,12 +60,25 @@ const blockSchema = z
 		end_date: z.date({ error: 'End date required' }),
 		reason: z.string().optional(),
 	})
+	.refine((d) => !isBeforeToday(d.start_date), {
+		message: 'Start date cannot be in the past',
+		path: ['start_date'],
+	})
 	.refine((d) => d.end_date >= d.start_date, {
 		message: 'End date must be on or after start date',
 		path: ['end_date'],
 	})
 
 type BlockForm = z.infer<typeof blockSchema>
+
+const LATEST_BLOCK_MONTH = localizedDayjs()
+	.add(5, 'year')
+	.endOf('year')
+	.toDate()
+
+function isBeforeToday(date: Date) {
+	return localizedDayjs(date).isBefore(localizedDayjs().startOf('day'), 'day')
+}
 
 type BlockTypeConfig = {
 	label: string
@@ -196,7 +209,12 @@ export function AvailabilityModule() {
 
 	const handleDeleteBlock = async (blockId: string) => {
 		try {
-			await deleteBlock({ clientId, propertyId, blockId })
+			await deleteBlock({
+				clientId,
+				propertyId,
+				unitId: selectedUnitId,
+				blockId,
+			})
 			toast.success('Block removed')
 			setSelectedBlock(null)
 			invalidateBlocks()
@@ -439,6 +457,9 @@ export function AvailabilityModule() {
 												<DatePickerInput
 													value={field.value}
 													onChange={field.onChange}
+													disabled={isBeforeToday}
+													startMonth={new Date()}
+													endMonth={LATEST_BLOCK_MONTH}
 												/>
 											</FormControl>
 											<FormMessage />
@@ -455,7 +476,15 @@ export function AvailabilityModule() {
 												<DatePickerInput
 													value={field.value}
 													onChange={field.onChange}
+													disabled={(date) =>
+														isBeforeToday(date) ||
+														localizedDayjs(date).isBefore(
+															form.watch('start_date'),
+															'day',
+														)
+													}
 													startMonth={form.watch('start_date') ?? new Date()}
+													endMonth={LATEST_BLOCK_MONTH}
 												/>
 											</FormControl>
 											<FormMessage />

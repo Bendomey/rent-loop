@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { InternationalPhoneInput } from '~/components/international-phone'
 import { APP_NAME } from '~/lib/constants'
+import { normalizeInternationalPhoneNumber } from '~/lib/phone'
 
 interface Props {
 	onVerify: (phone: string) => void
@@ -14,7 +15,7 @@ export function PhoneGate({ onVerify, error, loading }: Props) {
 	function handleSubmit(e: React.FormEvent) {
 		e.preventDefault()
 		if (phone.trim().length >= 7) {
-			onVerify(phone.trim())
+			onVerify(normalizeInternationalPhoneNumber(phone) ?? phone.trim())
 		}
 	}
 
