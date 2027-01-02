@@ -109,7 +109,9 @@ class LeaseApi extends AbstractApi {
   }) async {
     final body = <String, dynamic>{
       if (utilityTransfersDate != null)
-        'utility_transfers_date': utilityTransfersDate.toIso8601String(),
+        'utility_transfers_date': utilityTransfersDate
+            .toUtc()
+            .toIso8601String(),
       if (leaseAgreementDocumentUrl != null)
         'lease_agreement_document_url': leaseAgreementDocumentUrl,
     };

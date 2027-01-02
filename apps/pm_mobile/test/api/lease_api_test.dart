@@ -10,6 +10,7 @@ class _RecordingApi extends LeaseApi {
   _RecordingApi() : super(tokenManager: TokenManager(SecureStorage()));
 
   final List<String> paths = [];
+  final List<Map<String, dynamic>?> bodies = [];
 
   @override
   Future<http.Response> execute({
@@ -19,11 +20,28 @@ class _RecordingApi extends LeaseApi {
     bool authRequired = true,
   }) async {
     paths.add(path);
+    bodies.add(body);
     return http.Response(jsonEncode({'data': <String, dynamic>{}}), 200);
   }
 }
 
 void main() {
+  test('updateLease sends the utility transfer date in RFC3339', () async {
+    final api = _RecordingApi();
+    final picked = DateTime(2027, 1, 2, 10, 30);
+
+    await api.updateLease(
+      clientId: 'c1',
+      propertyId: 'p1',
+      leaseId: 'l1',
+      utilityTransfersDate: picked,
+    );
+
+    final sent = api.bodies.single!['utility_transfers_date'] as String;
+    expect(sent, endsWith('Z'));
+    expect(DateTime.parse(sent).isAtSameMomentAs(picked), isTrue);
+  });
+
   test('getLease no longer preloads the removed invoice relation', () async {
     final api = _RecordingApi();
     try {

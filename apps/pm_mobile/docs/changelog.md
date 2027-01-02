@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02 — Fix Start lease
+- Start lease always failed: `LeaseApi.updateLease` sent `utility_transfers_date` as a local time with no timezone (`2027-01-02T10:30:00.000`), which Go's `time.Time` rejects as not RFC3339, so the PATCH returned an error before activation ran. It now sends UTC (`…Z`), like the other date fields.
+- Modules affected: `api/lease_api.dart`.
+
 ## 2027-01-02 — Show profile photos
 - The manager's own photo (uploaded on the web) now shows on the Home header, the More tab card, My account and My profile. `UserModel` had no `profile_photo_url`, so the value from `GET /admin/users/me` was dropped.
 - The tenant detail screen shows the tenant's photo; the tenants list already did.
