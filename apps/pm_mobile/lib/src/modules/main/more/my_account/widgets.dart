@@ -16,6 +16,36 @@ void showAccountComingSoon(WidgetRef ref, String feature) {
   );
 }
 
+class AccountPhoto extends StatelessWidget {
+  const AccountPhoto({
+    super.key,
+    required this.photoUrl,
+    required this.size,
+    required this.fallback,
+  });
+
+  final String? photoUrl;
+  final double size;
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = photoUrl;
+    if (photo == null || photo.isEmpty) return fallback;
+    return ClipOval(
+      child: Image.network(
+        photo,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => fallback,
+        loadingBuilder: (_, child, progress) =>
+            progress == null ? child : fallback,
+      ),
+    );
+  }
+}
+
 /// Label above, value + optional trailing action button below. Used by the
 /// Profile and Security pages.
 class AccountField extends StatelessWidget {

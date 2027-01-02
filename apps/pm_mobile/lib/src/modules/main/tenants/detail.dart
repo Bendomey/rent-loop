@@ -155,7 +155,14 @@ class _Hero extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(0, 18, 0, 6),
       child: Column(
         children: [
-          Center(child: RLAvatar(name, size: 76, crimsonTone: true)),
+          Center(
+            child: RLAvatar(
+              name,
+              size: 76,
+              crimsonTone: true,
+              photoUrl: tenant.profilePhotoUrl,
+            ),
+          ),
           const SizedBox(height: 12),
           Center(
             child: Text(

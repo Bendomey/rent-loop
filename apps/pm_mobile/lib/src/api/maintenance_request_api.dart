@@ -172,6 +172,20 @@ class MaintenanceRequestApi extends AbstractApi {
         .toList();
   }
 
+  Future<void> createComment({
+    required String clientId,
+    required String propertyId,
+    required String requestId,
+    required String content,
+  }) async {
+    await execute(
+      method: 'POST',
+      path:
+          '/api/v1/admin/clients/$clientId/properties/$propertyId/maintenance-requests/$requestId/comments',
+      body: {'content': content},
+    );
+  }
+
   /// `GET .../maintenance-requests/{requestId}/financials` — the Financials
   /// tab. Returns every costed line, not only the ones paid to a vendor.
   Future<List<MaintenanceFinancialModel>> getFinancials({

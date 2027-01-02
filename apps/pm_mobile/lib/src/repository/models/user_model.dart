@@ -11,6 +11,8 @@ class UserModel {
   final String email;
   @JsonKey(name: 'phone_number')
   final String? phoneNumber;
+  @JsonKey(name: 'profile_photo_url')
+  final String? profilePhotoUrl;
   @JsonKey(name: 'client_users', defaultValue: <ClientUserModel>[])
   final List<ClientUserModel> clientUsers;
   @JsonKey(name: 'created_at')
@@ -23,6 +25,7 @@ class UserModel {
     required this.name,
     required this.email,
     this.phoneNumber,
+    this.profilePhotoUrl,
     this.clientUsers = const [],
     this.createdAt,
     this.updatedAt,

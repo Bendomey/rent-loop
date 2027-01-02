@@ -1,5 +1,20 @@
 # Changelog
 
+## 2027-01-02 — Post comments on maintenance requests
+- The Comments tab on a maintenance request now has a comment box and a Post button. Before, mobile could only read comments. Post is disabled while the box is empty or a post is in flight; on success the box clears, the list reloads and a toast confirms; on failure an error toast shows and the text stays.
+- New `MaintenanceRequestApi.createComment` (`POST .../comments`, `{content}`) and `CreateMaintenanceCommentNotifier`. Editing and deleting comments are still web-only.
+- Modules affected: `api/maintenance_request_api.dart`, `repository/notifiers/activity/`, `modules/main/activity/maintenance_detail_tabs.dart`.
+
+## 2027-01-02 — Fix Start lease
+- Start lease always failed: `LeaseApi.updateLease` sent `utility_transfers_date` as a local time with no timezone (`2027-01-02T10:30:00.000`), which Go's `time.Time` rejects as not RFC3339, so the PATCH returned an error before activation ran. It now sends UTC (`…Z`), like the other date fields.
+- Modules affected: `api/lease_api.dart`.
+
+## 2027-01-02 — Show profile photos
+- The manager's own photo (uploaded on the web) now shows on the Home header, the More tab card, My account and My profile. `UserModel` had no `profile_photo_url`, so the value from `GET /admin/users/me` was dropped.
+- The tenant detail screen shows the tenant's photo; the tenants list already did.
+- `RLAvatar` takes an optional `photoUrl` and falls back to initials while loading, on error, or when there is none. `AccountPhoto` (`more/my_account/widgets.dart`) does the same for the solid crimson account circles.
+- Modules affected: `repository/models/user_model.dart`, `shared/widgets.dart`, `modules/main/home/`, `modules/main/more/`, `modules/main/tenants/`.
+
 ## 2026-11-09 — Next button between tenant setup steps
 - Each tenant setup step opened from the hub has a sticky "Next: {next step}" button (Unit → Tenant details → Move-in → Financial → Lease docs), so you no longer go back to the hub between steps. Lease docs shows "Back to overview".
 - Next replaces the current page, so back always lands on the hub with fresh progress. A step that isn't ready yet shows its own gate (e.g. Financial's "Set the move-in date first").
