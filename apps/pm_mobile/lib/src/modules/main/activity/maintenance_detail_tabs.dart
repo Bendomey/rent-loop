@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:haptic_feedback/haptic_feedback.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -9,7 +10,9 @@ import 'package:rentloop_manager/src/repository/models/maintenance_activity_log_
 import 'package:rentloop_manager/src/repository/models/maintenance_comment_model.dart';
 import 'package:rentloop_manager/src/repository/models/maintenance_financial_model.dart';
 import 'package:rentloop_manager/src/repository/models/maintenance_request_model.dart';
+import 'package:rentloop_manager/src/repository/notifiers/activity/create_maintenance_comment_notifier.dart';
 import 'package:rentloop_manager/src/repository/providers/activity/maintenance_detail_provider.dart';
+import 'package:rentloop_manager/src/shared/toast.dart';
 import 'package:rentloop_manager/src/shared/tokens.dart';
 import 'package:rentloop_manager/src/shared/widgets.dart';
 
@@ -412,6 +415,8 @@ class MaintenanceCommentsTab extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _CommentComposer(requestId: requestId, propertyIdHint: propertyIdHint),
+        const SizedBox(height: 12),
         if (comments.isEmpty)
           const _TabEmpty(message: 'No comments yet.')
         else
@@ -420,6 +425,102 @@ class MaintenanceCommentsTab extends ConsumerWidget {
             const SizedBox(height: 10),
           ],
       ],
+    );
+  }
+}
+
+class _CommentComposer extends ConsumerStatefulWidget {
+  const _CommentComposer({
+    required this.requestId,
+    required this.propertyIdHint,
+  });
+
+  final String requestId;
+  final String? propertyIdHint;
+
+  @override
+  ConsumerState<_CommentComposer> createState() => _CommentComposerState();
+}
+
+class _CommentComposerState extends ConsumerState<_CommentComposer> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _post() async {
+    final content = _controller.text.trim();
+    if (content.isEmpty) return;
+    await Haptics.vibrate(HapticsType.selection);
+    final ok = await ref
+        .read(createMaintenanceCommentNotifierProvider.notifier)
+        .submit(
+          requestId: widget.requestId,
+          propertyIdHint: widget.propertyIdHint,
+          content: content,
+        );
+    if (!mounted) return;
+    if (ok) {
+      _controller.clear();
+      await Haptics.vibrate(HapticsType.success);
+      showRLToast(ref, tone: RLToastTone.success, title: 'Comment posted');
+    } else {
+      showRLToast(
+        ref,
+        tone: RLToastTone.error,
+        title: "Couldn't post your comment",
+        body: ref.read(createMaintenanceCommentNotifierProvider).errorMessage,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final posting = ref
+        .watch(createMaintenanceCommentNotifierProvider)
+        .status
+        .isLoading();
+
+    return RLCard(
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _controller,
+            enabled: !posting,
+            minLines: 2,
+            maxLines: 5,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) => setState(() {}),
+            style: const TextStyle(
+              fontFamily: RLTokens.fontSans,
+              fontSize: 14.5,
+              color: RLTokens.ink,
+              height: 1.5,
+            ),
+            decoration: const InputDecoration(
+              hintText: 'Add a comment…',
+              border: InputBorder.none,
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerRight,
+            child: RLBtn(
+              label: posting ? 'Posting…' : 'Post',
+              large: false,
+              onPressed: posting || _controller.text.trim().isEmpty
+                  ? null
+                  : _post,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

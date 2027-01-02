@@ -190,4 +190,28 @@ void main() {
     });
     expect(created.single.id, 'r1');
   });
+
+  test('createComment posts the content to the comments path', () async {
+    final api = _RecordingApi();
+    String? method;
+    Map<String, dynamic>? body;
+    api.onExecute = (m, b) {
+      method = m;
+      body = b;
+    };
+
+    await api.createComment(
+      clientId: _args.clientId,
+      propertyId: _args.propertyId,
+      requestId: _args.requestId,
+      content: 'Plumber booked for Monday',
+    );
+
+    expect(method, 'POST');
+    expect(
+      api.paths.single,
+      '/api/v1/admin/clients/c1/properties/p1/maintenance-requests/r1/comments',
+    );
+    expect(body, {'content': 'Plumber booked for Monday'});
+  });
 }

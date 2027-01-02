@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-02 — Post comments on maintenance requests
+- The Comments tab on a maintenance request now has a comment box and a Post button. Before, mobile could only read comments. Post is disabled while the box is empty or a post is in flight; on success the box clears, the list reloads and a toast confirms; on failure an error toast shows and the text stays.
+- New `MaintenanceRequestApi.createComment` (`POST .../comments`, `{content}`) and `CreateMaintenanceCommentNotifier`. Editing and deleting comments are still web-only.
+- Modules affected: `api/maintenance_request_api.dart`, `repository/notifiers/activity/`, `modules/main/activity/maintenance_detail_tabs.dart`.
+
 ## 2027-01-02 — Fix Start lease
 - Start lease always failed: `LeaseApi.updateLease` sent `utility_transfers_date` as a local time with no timezone (`2027-01-02T10:30:00.000`), which Go's `time.Time` rejects as not RFC3339, so the PATCH returned an error before activation ran. It now sends UTC (`…Z`), like the other date fields.
 - Modules affected: `api/lease_api.dart`.
