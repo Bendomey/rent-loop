@@ -43,4 +43,15 @@ void main() {
       expect(model.clientUsers, isEmpty);
     },
   );
+
+  test('UserModel.fromJson reads the profile photo', () {
+    final model = UserModel.fromJson({
+      'id': 'user-1',
+      'name': 'John Doe',
+      'email': 'john@example.com',
+      'profile_photo_url': 'https://cdn.example.com/john.jpg',
+    });
+
+    expect(model.profilePhotoUrl, 'https://cdn.example.com/john.jpg');
+  });
 }

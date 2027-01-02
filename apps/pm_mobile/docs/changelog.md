@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-02 — Show profile photos
+- The manager's own photo (uploaded on the web) now shows on the Home header, the More tab card, My account and My profile. `UserModel` had no `profile_photo_url`, so the value from `GET /admin/users/me` was dropped.
+- The tenant detail screen shows the tenant's photo; the tenants list already did.
+- `RLAvatar` takes an optional `photoUrl` and falls back to initials while loading, on error, or when there is none. `AccountPhoto` (`more/my_account/widgets.dart`) does the same for the solid crimson account circles.
+- Modules affected: `repository/models/user_model.dart`, `shared/widgets.dart`, `modules/main/home/`, `modules/main/more/`, `modules/main/tenants/`.
+
 ## 2026-11-09 — Next button between tenant setup steps
 - Each tenant setup step opened from the hub has a sticky "Next: {next step}" button (Unit → Tenant details → Move-in → Financial → Lease docs), so you no longer go back to the hub between steps. Lease docs shows "Back to overview".
 - Next replaces the current page, so back always lands on the hub with fresh progress. A step that isn't ready yet shows its own gate (e.g. Financial's "Set the move-in date first").

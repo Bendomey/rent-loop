@@ -189,8 +189,8 @@ class _TopHeader extends ConsumerWidget {
     final workspaceName =
         ref.watch(currentWorkspaceNotifierProvider)?.client?.name ??
         'your workspace';
-    final managerName =
-        ref.watch(currentUserNotifierProvider)?.name ?? 'Manager';
+    final manager = ref.watch(currentUserNotifierProvider);
+    final managerName = manager?.name ?? 'Manager';
     final firstName = managerName.trim().split(RegExp(r'\s+')).first;
     final hasMultipleWorkspaces =
         ref
@@ -245,7 +245,12 @@ class _TopHeader extends ConsumerWidget {
             await Haptics.vibrate(HapticsType.selection);
             if (context.mounted) context.push('/more/my-profile');
           },
-          child: RLAvatar(managerName, size: 38, crimsonTone: true),
+          child: RLAvatar(
+            managerName,
+            size: 38,
+            crimsonTone: true,
+            photoUrl: manager?.profilePhotoUrl,
+          ),
         ),
       ],
     );

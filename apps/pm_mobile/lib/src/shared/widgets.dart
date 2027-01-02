@@ -180,14 +180,32 @@ class RLAvatar extends StatelessWidget {
     super.key,
     this.size = 40,
     this.crimsonTone = false,
+    this.photoUrl,
   });
 
   final String name;
   final double size;
   final bool crimsonTone;
+  final String? photoUrl;
 
   @override
   Widget build(BuildContext context) {
+    final photo = photoUrl;
+    if (photo == null || photo.isEmpty) return _initials();
+    return ClipOval(
+      child: Image.network(
+        photo,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _initials(),
+        loadingBuilder: (_, child, progress) =>
+            progress == null ? child : _initials(),
+      ),
+    );
+  }
+
+  Widget _initials() {
     final initials = name
         .split(' ')
         .where((s) => s.isNotEmpty)

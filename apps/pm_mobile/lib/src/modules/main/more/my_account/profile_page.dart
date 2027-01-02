@@ -21,22 +21,26 @@ class AccountProfilePage extends ConsumerWidget {
       children: [
         const SizedBox(height: 8),
         Center(
-          child: Container(
-            width: 88,
-            height: 88,
-            decoration: const BoxDecoration(
-              color: RLTokens.crimson,
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Text(
-                initials,
-                style: const TextStyle(
-                  fontFamily: RLTokens.fontSerif,
-                  fontWeight: RLTokens.headingWeight,
-                  fontSize: 31,
-                  color: Colors.white,
-                  height: 1,
+          child: AccountPhoto(
+            photoUrl: user?.profilePhotoUrl,
+            size: 88,
+            fallback: Container(
+              width: 88,
+              height: 88,
+              decoration: const BoxDecoration(
+                color: RLTokens.crimson,
+                shape: BoxShape.circle,
+              ),
+              child: Center(
+                child: Text(
+                  initials,
+                  style: const TextStyle(
+                    fontFamily: RLTokens.fontSerif,
+                    fontWeight: RLTokens.headingWeight,
+                    fontSize: 31,
+                    color: Colors.white,
+                    height: 1,
+                  ),
                 ),
               ),
             ),

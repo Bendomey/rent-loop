@@ -196,7 +196,12 @@ class _ProfileCard extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            RLAvatar(name, size: 54, crimsonTone: true),
+            RLAvatar(
+              name,
+              size: 54,
+              crimsonTone: true,
+              photoUrl: user?.profilePhotoUrl,
+            ),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

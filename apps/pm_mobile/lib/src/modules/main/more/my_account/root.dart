@@ -5,6 +5,7 @@ import 'package:rentloop_manager/src/architecture/app_startup/app_startup_notifi
 import 'package:rentloop_manager/src/architecture/current_user/current_user_notifier.dart';
 import 'package:rentloop_manager/src/modules/main/more/my_account/profile_page.dart';
 import 'package:rentloop_manager/src/modules/main/more/my_account/sheets.dart';
+import 'package:rentloop_manager/src/modules/main/more/my_account/widgets.dart';
 import 'package:rentloop_manager/src/shared/tokens.dart';
 import 'package:rentloop_manager/src/shared/widgets.dart';
 
@@ -55,22 +56,26 @@ class MyAccountScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(18),
                   child: Row(
                     children: [
-                      Container(
-                        width: 58,
-                        height: 58,
-                        decoration: const BoxDecoration(
-                          color: RLTokens.crimson,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Text(
-                            initials,
-                            style: const TextStyle(
-                              fontFamily: RLTokens.fontSerif,
-                              fontWeight: RLTokens.headingWeight,
-                              fontSize: 21,
-                              color: Colors.white,
-                              height: 1,
+                      AccountPhoto(
+                        photoUrl: user?.profilePhotoUrl,
+                        size: 58,
+                        fallback: Container(
+                          width: 58,
+                          height: 58,
+                          decoration: const BoxDecoration(
+                            color: RLTokens.crimson,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: Text(
+                              initials,
+                              style: const TextStyle(
+                                fontFamily: RLTokens.fontSerif,
+                                fontWeight: RLTokens.headingWeight,
+                                fontSize: 21,
+                                color: Colors.white,
+                                height: 1,
+                              ),
                             ),
                           ),
                         ),
